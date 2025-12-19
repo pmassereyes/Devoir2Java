@@ -1,10 +1,18 @@
 package sio.devoir2magazine.controllers;
+import javafx.collections.FXCollections;
 import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import org.springframework.stereotype.Component;
+import sio.devoir2magazine.dto.ArticlePigiste;
+import sio.devoir2magazine.dto.MagazineSpecialite;
+import sio.devoir2magazine.entities.Article;
+import sio.devoir2magazine.entities.Magazine;
+import sio.devoir2magazine.services.ArticleService;
+import sio.devoir2magazine.services.MagazineService;
+
 import java.net.URL;
 import java.util.ResourceBundle;
 
@@ -12,6 +20,8 @@ import java.util.ResourceBundle;
 public class Devoir2Controller implements Initializable {
 
     private Alert alert;
+    private MagazineService magazineService;
+    private ArticleService articleService;
 
     @FXML
     private Button btnAjouterArticle;
@@ -26,11 +36,11 @@ public class Devoir2Controller implements Initializable {
     @FXML
     private Slider sldNbPages;
     @FXML
-    private TableView tvMagazines;
+    private TableView <Magazine>tvMagazines;
     @FXML
     private TableColumn tcNumeroMagazine;
     @FXML
-    private TableView tvArticles;
+    private TableView<Article> tvArticles;
     @FXML
     private TextField txtMontantArticle;
     @FXML
@@ -44,10 +54,16 @@ public class Devoir2Controller implements Initializable {
     @FXML
     private TableColumn tcNumeroArticle;
 
+    public Devoir2Controller(MagazineService magazineService, ArticleService articleService) {
+        this.magazineService = magazineService;
+        this.articleService = articleService;
+    }
+
     @FXML
     public void tvArticlesClicked(Event event) {
 
         // A vous de jouer
+
 
     }
 
@@ -77,6 +93,13 @@ public class Devoir2Controller implements Initializable {
     public void tvMagazinesClicked(Event event) {
 
         // A vous de jouer
+        int idMag = tvMagazines.getSelectionModel().getSelectedItem().getId();
+        tcNumeroArticle.setCellValueFactory( new PropertyValueFactory<>("idArticle"));
+        tcNomArticle.setCellValueFactory( new PropertyValueFactory<>("titreArticle"));
+        tcNbPages.setCellValueFactory( new PropertyValueFactory<>("nbFeuillets"));
+        tcNomPigiste.setCellValueFactory( new PropertyValueFactory<>("nomPigiste"));
+
+        tvArticles.setItems(FXCollections.observableList(articleService.getArticlesByMagazine(idMag)));
 
 
 
@@ -91,15 +114,12 @@ public class Devoir2Controller implements Initializable {
         alert.setHeaderText("");
 
         // Le TableView des magazines
-        tcNumeroMagazine.setCellValueFactory( new PropertyValueFactory<>("idMagazine"));
-        tcNomMagazine.setCellValueFactory( new PropertyValueFactory<>("nomMagazine"));
-        tcNomSpecialite.setCellValueFactory( new PropertyValueFactory<>("nomSpecialite"));
+        tcNumeroMagazine.setCellValueFactory( new PropertyValueFactory<>("id"));
+        tcNomMagazine.setCellValueFactory( new PropertyValueFactory<>("nomMag"));
+        tcNomSpecialite.setCellValueFactory( new PropertyValueFactory<>("nomSpe"));
+        tvMagazines.setItems(FXCollections.observableList(magazineService.getAllMagazines()));
 
         // Le TableView des articles
-        tcNumeroArticle.setCellValueFactory( new PropertyValueFactory<>("idArticle"));
-        tcNomArticle.setCellValueFactory( new PropertyValueFactory<>("titreArticle"));
-        tcNbPages.setCellValueFactory( new PropertyValueFactory<>("nbFeuillets"));
-        tcNomPigiste.setCellValueFactory( new PropertyValueFactory<>("nomPigiste"));
 
         // A vous de jouer
 

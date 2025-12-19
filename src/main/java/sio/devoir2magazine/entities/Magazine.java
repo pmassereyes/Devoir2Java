@@ -55,4 +55,5 @@ public class Magazine {
         this.articles = articles;
     }
 
+
 }
